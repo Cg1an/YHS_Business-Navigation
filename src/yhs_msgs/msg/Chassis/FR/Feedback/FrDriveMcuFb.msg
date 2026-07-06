@@ -1,0 +1,2 @@
+int32 drive_mcu_ecode
+int32 drive_mcu_torque

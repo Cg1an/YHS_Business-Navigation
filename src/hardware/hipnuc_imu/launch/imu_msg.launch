@@ -1,0 +1,8 @@
+<launch>
+	<rosparam command="load" file="$(find hipnuc_imu)/config/hipnuc_config.yaml" />
+
+	<node pkg="hipnuc_imu" type="publisher" name="hipnuc_imu" />
+
+	<!-- <node pkg="hipnuc_imu" type="listener" name="hipnuc_imu_listener" output="screen" /> -->
+
+</launch>

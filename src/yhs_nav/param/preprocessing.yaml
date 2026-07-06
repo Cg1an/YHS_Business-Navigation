@@ -1,0 +1,76 @@
+## ---------------------------------------------------------------------------------- ##
+## YAML configuration file for data preprocessing                                     ##
+##                                                                                    ##
+## This file is used for data preprocessing. It is recommended to use the default     ##
+## parameters, which are suitable for most cases. If you want to modify the           ##
+## parameters, please refer to the comments and adjust them according to your needs.  ##
+##                                                                                    ##
+## !!! WARNING: ALWAYS BACK UP THE ORIGINAL PARAMETERS BEFORE ANY MODIFICATIONS.      ##
+## !!! 注意:     在修改任何参数之前, 请务必备份当前原始配置文件.                              ##
+##                                                                                    ##
+## Copyright 2026 Shenzhen Yuhesen Technology Co., Ltd.                               ##
+## ---------------------------------------------------------------------------------- ##
+
+
+## ---------------------------------------------------------------------------------- ##
+## Pointcloud preprocessor                                                            ##
+## ---------------------------------------------------------------------------------- ##
+yhs_pointcloud_preprocessor:
+  enable_distortion_corrector: true
+  enable_polygon_remover: true
+  enable_outlier_remover: false
+  enable_one_row_cloud: true
+  input_points_topic: /rslidar_points_init
+  output_points_topic: /rslidar_points
+  one_row_output_topic: /rslidar_points_one_row
+  one_row_ring_min: 12
+  one_row_ring_max: 36
+  one_row_fixed_z: 0.2
+
+  distortion_corrector:
+    base_frame: base_link
+    imu_frame: fake_imu_link
+    input_odom_topic: /odom
+    input_imu_topic: /imu_data
+    queue_window_sec: 1.0
+    use_fixed_lidar_tf_cache: true
+    timestamp_is_relative: false
+
+  polygon_remover:
+    base_frame: base_link
+    min_z: -1.0e3
+    max_z: 1.0e3
+    invert: false
+    polygon_vertices: [0.36, 0.30, 0.36, -0.30, -0.36, -0.30, -0.36, 0.30]
+
+  outlier_remover:
+    mode: radius
+    search_radius: 0.3
+    min_neighbors: 3
+    grid_size: 0.3
+    min_neighbor_grids: 1
+    min_points_per_grid: 1
+    remove_non_finite: true
+    use_tbb: true
+    tbb_min_points: 8000
+    min_filter_range: 0.0
+    max_filter_range: 50.0
+    filter_min_x: -1.0e308
+    filter_max_x: 1.0e308
+    filter_min_y: -1.0e308
+    filter_max_y: 1.0e308
+    filter_min_z: -1.0e308
+    filter_max_z: 1.0e308
+
+
+## ---------------------------------------------------------------------------------- ##
+## IMU Complementary Filter                                                           ##
+## ---------------------------------------------------------------------------------- ##
+imu_complementary_filter:
+  do_bias_estimation: true
+  do_adaptive_gain: true
+  use_mag: false
+  gain_acc: 0.01
+  gain_mag: 0.01
+  input_imu_topic: /rslidar_imu_init
+  output_imu_topic: /rslidar_imu

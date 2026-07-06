@@ -1,0 +1,134 @@
+<!--导航launch文件-->
+<launch> 
+
+  <!-- 参数加载 -->
+  <rosparam file="/home/yhs/yhs-robot/configures/yhs_robot_cfg.yaml" command="load" />
+  <rosparam file="/home/yhs/catkin_ws/src/yhs_nav/param/yhs_robot_nav_cfg.yaml" command="load" />
+
+  <param name="/run_mode/is_nav" value="true"/>
+
+  <!-- 加载地图节点 -->
+  <arg name="map_name" default="c1"/>
+  <arg name="map_file" default="$(find yhs_nav)/map/$(arg map_name).yaml"/>
+  <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)" />
+  
+  <!-- 底盘控制节点 -->
+  <node pkg="yhs_can_control" type="yhs_can_control_node" name="yhs_can_control_node" output="screen">
+  </node>
+  
+  <!-- TF发布节点 -->
+  <node pkg="sensor_tf" type="sensor_tf_node" name="sensor_tf_node" output="screen">
+  </node>
+  
+  <!-- IMU节点 -->
+  <node name="hipnuc_imu" pkg="hipnuc_imu" type="publisher" />
+
+  <!-- GPS节点 -->
+  <!-- <node pkg="nmea_ros_driver" type="nmea_driver_node" name="nmea_ros_driver" output="screen"/> -->
+  <!-- <node pkg="nmea_ros_driver" type="nmea_analyze_node" name="nmea_analyze_node" output="screen"/> -->
+  
+  
+  <!-- 相机1节点 -->
+  <!-- <node pkg="ascamera_listener"  type="ascamera_listener_node" name="ascamera_hp60c_ln_1" respawn="true" output="screen">
+  </node> -->
+  
+  <!-- 相机1转scan节点 -->
+  <!-- <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan_2">
+    <remap from="cloud_in" to="/ascamera_hp60c_ln_1/depth/points"/>
+    <remap from="scan" to="scan1"/>
+  </node> -->
+  
+  <!-- 相机2节点 -->
+  <!-- <node pkg="ascamera_listener"  type="ascamera_listener_node" name="ascamera_hp60c_ln_2" respawn="true" output="screen">
+  </node> -->
+  
+  <!-- 相机2转scan节点 -->
+  <!-- <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan_3">
+    <remap from="cloud_in" to="/ascamera_hp60c_ln_2/depth/points"/>
+    <remap from="scan" to="scan2"/>
+  </node> -->
+  
+  <!-- 速腾激光雷达节点 -->
+  <node pkg="rslidar_sdk" name="rslidar_sdk_node" type="rslidar_sdk_node" output="screen">
+    <param name="config_path" value=""/>
+  </node>
+
+  <node name="yhs_can_logger" output="screen" pkg="yhs_can_logger" type="yhs_can_logger">
+    <param name="interfaces" type="str" value="can0" />
+    <param name="log_dir" type="string" value="$(env HOME)/LOG/can_logs" />
+    <param name="log_enabled" type="bool" value="true" />
+    <param name="auto_clean_enabled" type="bool" value="true" />
+    <param name="max_dir_size_gb" type="double" value="10.0" />
+    <param name="max_log_size_mb" type="double" value="50.0" />
+    <param name="hwtimestamp" type="bool" value="true" />
+    <param name="nanoseconds" type="bool" value="false" />
+    <param name="drop_monitor" type="bool" value="false" />
+    <param name="max_frames" type="int" value="0" />
+    <param name="rcvbuf_size" type="int" value="0" />
+  </node>
+
+  <!-- 镭神激光雷达 -->
+  <!-- <include file="$(find lslidar_driver)/launch/lslidar_cx.launch">
+    <arg name="publish_scan" value="false"/>
+  </include> -->
+
+  <!-- 激光雷达转scan节点 -->
+  <node pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node" name="pointcloud_to_laserscan_1">
+    <remap from="cloud_in" to="/rslidar_points"/>
+    <remap from="scan" to="scan"/>
+  </node>
+
+  <!-- <node name="rplidarNode"          pkg="rplidar_ros"  type="rplidarNode" output="screen">
+    <param name="serial_port"         type="string" value="/dev/ttyUSB1"/>  
+    <param name="serial_baudrate"     type="int"    value="1000000"/>
+    <param name="frame_id"            type="string" value="laser_link"/>
+    <param name="inverted"            type="bool"   value="false"/>
+    <param name="angle_compensate"    type="bool"   value="true"/>
+    <param name="scan_frequency"      type="double" value="10.0"/>
+    <param name="min_angle"           type="double" value="-1.57" doc="DXS: lidar minimum scanning angle (unit: radians)"/>
+    <param name="max_angle"           type="double" value="1.57"/>
+
+    < <remap from="scan" to="rp_scan"/>>
+  </node> -->
+  
+  <!-- 去畸变节点 -->
+  <node pkg="cloud_undistortion" type="cloud_undistortion" name="cloud_undistortion_node" respawn="true">
+  </node>
+
+  <!-- 地面分割节点 -->
+  <node pkg="terrain_analysis" type="grid_classifier" name="grid_classifier_node" output="screen">
+  </node>
+
+  <!-- <node pkg="scan_undistortion" type="scan_undistortion" name="scan_undistortion_node" output="screen" respawn="true">
+  </node> -->
+  
+  <!-- 速度平滑节点 -->
+  <node pkg="nodelet" type="nodelet" name="nodelet_manager" args="manager" respawn="true" output="screen"/>
+  <node pkg="nodelet" type="nodelet" name="velocity_smoother" args="load yocs_velocity_smoother/VelocitySmootherNodelet nodelet_manager" output="screen"/>
+  
+  <!-- 后端交互节点 -->
+  <node pkg="ros_backend_interface" type="ros_backend_interface" name="ros_backend_interface_node" output="screen">
+  </node>
+  
+  <!-- 回充节点 -->
+  <node pkg="recharge_controller" type="recharge_controller_node" name="recharge_controller"  output="screen"/>
+
+  <!-- 定位节点 -->
+  <node name="cartographer_node" pkg="cartographer_ros"
+    type="cartographer_node" args="
+    -configuration_directory $(find cartographer_ros)/configuration_files
+    -configuration_basename loc.lua
+    -load_state_filename $(find yhs_nav)/map/$(arg map_name).pbstream"
+    output="screen">
+
+    <remap from="scan" to="/scan" />
+    <remap from="imu" to="/imu_data" />
+    <remap from="odom" to="/odom" />
+    <remap from="/points2" to="/rslidar_points" />
+    <remap from="fix" to="/gps/fixed" />
+  </node>
+
+  <!-- 导航节点 -->
+  <node pkg="move_base" type="move_base" respawn="true" name="move_base" output="screen" clear_params="true"/>
+
+</launch>

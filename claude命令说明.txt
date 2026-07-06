@@ -1,0 +1,5 @@
+claude -c          # 等价于 --continue，续上最近一次会话
+claude --resume    # 列最近几条让你选
+claude --resume <session-id>  # 指定 session 恢复
+
+source ~/.bashrc

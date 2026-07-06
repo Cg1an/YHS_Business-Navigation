@@ -1,0 +1,94 @@
+<launch>
+
+
+  <rosparam command="load" file="/home/yhs/yhs-robot/configures/yhs_robot_cfg.yaml" />
+
+  <rosparam command="load" file="/home/yhs/catkin_ws/src/yhs_nav/param/common.yaml" />
+  <rosparam command="load" file="/home/yhs/catkin_ws/src/yhs_nav/param/sensors.yaml" />
+  <rosparam command="load" file="/home/yhs/catkin_ws/src/yhs_nav/param/preprocessing.yaml" />
+  <rosparam command="load" file="/home/yhs/catkin_ws/src/yhs_nav/param/navigation.yaml" />
+  <rosparam command="load" file="/home/yhs/catkin_ws/src/yhs_nav/param/recharging.yaml" />
+
+  <param name="/run_mode/is_nav" value="true" />
+
+  
+  <arg default="/home/yhs/yhs-robot" name="base_dir" />
+  <arg default="09a92fdc-5d7d-11f1-9747-68eda45b34e9/map" name="map_name" />
+  <arg default="$(arg base_dir)/datas/$(arg map_name).yaml" name="map_file" />
+
+
+  <node args="$(arg map_file)" name="map_server" pkg="map_server" type="map_server" />
+
+  
+  <node name="yhs_can_control" output="screen" pkg="yhs_can_control" respawn="true" type="yhs_can_control_node" />
+
+
+  <node name="sensor_tf" output="screen" pkg="sensor_tf" respawn="true" type="sensor_tf_node" />
+
+
+  <node name="hipnuc_imu" output="screen" pkg="hipnuc_imu" respawn="true" type="publisher" />
+
+
+  <node name="rslidar_sdk" output="screen" pkg="rslidar_sdk" respawn="true" type="rslidar_sdk_node">
+    <param name="config_path" value="/home/yhs/catkin_ws/src/yhs_nav/param/sensors.yaml" />
+  </node>
+
+
+  <node name="ascamera_hp60c_ln_1" output="screen" pkg="ascamera_listener" respawn="true" type="ascamera_listener_node">
+  </node>
+
+
+  <node name="ascamera_hp60c_ln_2" output="screen" pkg="ascamera_listener" respawn="true" type="ascamera_listener_node">
+  </node>
+
+
+  <node name="pointcloud_to_laserscan_1" pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node">
+    <remap from="cloud_in" to="/rslidar_points" />
+    <remap from="scan" to="scan" />
+  </node>
+
+
+  <node name="pointcloud_to_laserscan_2" pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node">
+    <remap from="cloud_in" to="/ascamera_hp60c_ln_1/depth/points" />
+    <remap from="scan" to="scan1" />
+  </node>
+
+
+  <node name="pointcloud_to_laserscan_3" pkg="pointcloud_to_laserscan" type="pointcloud_to_laserscan_node">
+    <remap from="cloud_in" to="/ascamera_hp60c_ln_2/depth/points" />
+    <remap from="scan" to="scan2" />
+  </node>
+
+  
+  <node name="yhs_pointcloud_preprocessor" output="log" pkg="yhs_pointcloud_preprocessor" respawn="true" type="yhs_pointcloud_preprocessor" />
+
+  
+  <node args="manager" name="nodelet_manager" pkg="nodelet" respawn="true" type="nodelet" />
+  <node args="load yocs_velocity_smoother/VelocitySmootherNodelet nodelet_manager" name="velocity_smoother" pkg="nodelet" type="nodelet" />
+
+  
+  <node name="recharge_controller" output="screen" pkg="recharge_controller" respawn="true" type="recharge_controller_node" />
+
+
+  <node name="ros_backend_interface" output="screen" pkg="ros_backend_interface" respawn="true" type="ros_backend_interface" />
+
+
+  <node args="-configuration_directory $(find yhs_nav)/param  -configuration_basename localization.lua  -load_state_filename /home/yhs/yhs-robot/datas/$(arg map_name).pbstream" name="cartographer_node" output="screen" pkg="cartographer_ros" type="cartographer_node">
+    <param name="initialpose_topic" value="/cartographer_initialpose" />
+    <remap from="scan" to="/scan" />
+    <remap from="imu" to="/imu_data" />
+    <remap from="odom" to="/odom" />
+    <remap from="/points2" to="/rslidar_points" />
+    <remap from="fix" to="/gps/fixed" />
+  </node>
+
+
+  <node clear_params="true" name="move_base" output="screen" pkg="move_base" respawn="true" type="move_base" />
+
+  <arg default="$(arg base_dir)/logs/rosbag_file" name="bag_directory" />
+  <arg default="498" name="max_file_size" />
+  <arg default="/map /scan /rosout" name="topics" />
+  <node args="$(arg topics) --split --max-splits 0 --size=$(arg max_file_size) -o $(arg bag_directory)" name="rosbag_record" output="screen" pkg="rosbag" type="record" />
+
+  
+</launch>

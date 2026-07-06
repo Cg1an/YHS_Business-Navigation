@@ -1,0 +1,26 @@
+<launch>
+  <node name="rplidarNode"          pkg="rplidar_ros"  type="rplidarNode" output="screen">
+  <param name="serial_port"         type="string" value="/dev/lidar"/>  
+  <param name="serial_baudrate"     type="int"    value="1000000"/>
+  <param name="frame_id"            type="string" value="laser_link"/>
+  <param name="inverted"            type="bool"   value="false"/>
+  <param name="angle_compensate"    type="bool"   value="true"/>
+  <param name="scan_frequency"      type="double" value="10.0"/>
+  <!--dxs add laser_link:
+          ³µÍ· 3.14
+
+
+    -1.57     ¡ª¡ª¡ª¡ª> Y: 1.57
+              |
+              |
+              v
+              X: 0
+  -->
+  <param name="min_angle"          type="double" value="-1.57"/>
+  <param name="max_angle"          type="double" value="1.57"/>
+
+  <!-- <remap from="scan" to="rp_scan"/> -->
+  </node>
+
+  <node name="static_transform_publisher" pkg="tf" type="static_transform_publisher" args="0 0 0 0 0 0 /base_link /laser_link 100" />
+</launch>

@@ -1,0 +1,17 @@
+<launch>
+
+  <node pkg="imu_complementary_filter" type="complementary_filter_node"
+        name="imu_complementary_filter" output="screen">
+    <param name="do_bias_estimation" value="true"/>
+    <param name="do_adaptive_gain" value="true"/>
+    <param name="use_mag" value="false"/>
+    <param name="gain_acc" value="0.01"/>
+    <param name="gain_mag" value="0.01"/>
+    <param name="input_imu_topic" value="/rslidar_imu_init"/>
+    <param name="output_imu_topic" value="/rslidar_imu"/>
+    <param name="input_mag_topic" value="/imu/mag"/>
+    <param name="output_rpy_topic" value="/imu/rpy/filtered"/>
+    <param name="output_state_topic" value="/imu/steady_state"/>
+  </node>
+
+</launch>

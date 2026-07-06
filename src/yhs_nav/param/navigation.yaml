@@ -1,0 +1,441 @@
+## ---------------------------------------------------------------------------------- ##
+## YAML configuration file for Navigation                                             ##
+##                                                                                    ##
+## This file is used for navigation (move_base). It is recommended to use the default ##
+## parameters, which are suitable for most cases. If you want to modify the           ##
+## parameters, please refer to the comments and adjust them according to your needs.  ##
+##                                                                                    ##
+## !!! WARNING: ALWAYS BACK UP THE ORIGINAL PARAMETERS BEFORE ANY MODIFICATIONS.      ##
+## !!! 注意:     在修改任何参数之前, 请务必备份当前原始配置文件.                              ##
+##                                                                                    ##
+## Copyright 2026 Shenzhen Yuhesen Technology Co., Ltd.                               ##
+## ---------------------------------------------------------------------------------- ##
+
+
+## ---------------------------------------------------------------------------------- ##
+## Velocity Smoother                                                                  ##
+## ---------------------------------------------------------------------------------- ##
+velocity_smoother:
+  speed_lim_v: 1.5   #最大线速度上限（m/s）
+  speed_lim_w: 0.5   #最大角速度上限（rad/s）
+  accel_lim_v: 0.2   #最大线加速度（m/s²）  值越小加减速越平缓，机器人不会"窜"出去   
+  accel_lim_w: 1.0   #最大角加速度（rad/s²） 控制旋转的平顺度
+  frequency: 50.0    #平滑器运行频率（Hz），50Hz 意味着每 20ms 处理一次速度指令 
+  decel_factor: 2    #减速因子，减速时的加速度是加速时的 2 倍。急停比急加速更重要（安全考虑）
+  robot_feedback: 0  #机器人反馈模式。0 = 不使用实际速度做反馈闭环  
+ 
+
+## ---------------------------------------------------------------------------------- ##
+## Move Base                                                                          ##
+## ---------------------------------------------------------------------------------- ##
+move_base:
+
+  base_global_planner: navfn/NavfnROS   #全局规划器使用 NavfnROS（Dijkstra 算法）
+  base_local_planner: teb_local_planner/TebLocalPlannerROS  #局部规划器使用 TEB（Timed Elastic Band）
+  planner_frequency: 5 # 规划频率，全局规划器重规划频率（Hz）。每 200ms 重新规划一次全局路径
+  planner_patience: 5  # 规划不出有效的路径，5s后停止
+  
+  controller_frequency: 20 # 控制频率，局部控制器的运行频率（Hz）。TEB 每 50ms 输出一次速度指令 
+  controller_patience: 5   # 规划出了路径，找不到有效控制，5s后停止
+  max_planning_retries: 5  # no use
+  oscillation_timeout: 0.0 # 震荡超时时间 no use，震荡超时时间，设为 0 表示禁用震荡检测 
+  oscillation_distance: 5  # 重置震荡超时的距离，机器人移动超过 5 米后，重置震荡检测计时器。用于区分"真的卡住了"和"在复杂环境中慢速绕行"
+  
+  #手绘路径 / 录制路径导航参数（公司自研功能）
+  is_check_obs_in_path: true             # 是否要检测路径上的障碍物（绘制手绘路径时后端调用、动态初始化时调用）
+  inc_foot_print: 0.1                    # 手绘路径或者录制路径，进行路径安全检测时，底盘尺寸左右增大范围 /m
+  deviate_to_path: 0.3                   # 录制路径或者手绘路径导航时,机器人偏离路径 deviate_to_path 后，速度和前视距离的限制
+  clear_big_than_zero_dot_five: 0.15     # 寻迹导航，机器人处于绕障状态下，恢复到寻迹状态的距离阈值（机器人到 record_path_start_index 索引点的距离）
+  to_nearest_point_angular: 0.5          # no use
+  to_nearest_point_distance: 0.5         # no use
+  inc_start_index: 5                     # 机器人处于绕障后的索引点增加值
+  inc_record_path_start_index: 25        # record_path绕障后,往前增加多少个索引点作为临时目标点,阿克曼底盘可以适当调大一点
+  is_in_avoid_obs_distance: 0.3          # 寻迹导航，机器人处于绕障的距离判断,机器人到 record_path_start_index 索引点的距离大于0.3时，则认为机器人已经绕障，此时使用teb路径
+  start_index_point_angular_ackman: 0.78 # 阿克曼底盘,机器人与 front_add_start_index 索引点的角度判断阈值,45°
+  has_obs_start_to_now_delta_time: 12.0  # 绕障后,在10s内 inc_record_path_start_index 的索引点作为临时目标点
+  to_goal_dist: 0.5                      # 机器人与目标点的距离,差速底盘调小一点 0.5
+  step_size: 0.01                        # 手绘路径、录制路径，路径差值步长
+  check_obs_dis: 3.0                     # 检测 record_path 路径上 check_obs_dis 米内是否有障碍物
+  path_avoid_obs_length: 2.0             # record_path障碍物绕障距离,这个值必须小于等于 check_obs_dis 才会在实际距离绕障(ps:注意 obstacle_range )  
+  check_obs_dis1: 1.0                    # 停障距离参数，开始减速距离 check_obs_dis1 + 1.0 米
+  is_use_straight_plan: false            # 自由导航是否使用直线规划
+
+  # =========================
+  # global costmap
+  # =========================
+  global_costmap:
+    robot_base_frame: base_link          # 机器人本体坐标系（用于 footprint 投影）
+    global_frame: map                    # 代价地图的全局参考坐标系。全局代价地图固定在 map 坐标系下，不随机器人移动 
+    update_frequency: 1                  # 代价地图更新频率（Hz）。1Hz = 每秒更新一次，全局地图不需要太频繁
+    publish_frequency: 1                 # 代价地图可视化发布频率
+    static_map: true                     # 使用静态地图——从 /map topic 加载之前 SLAM 建好的地图 
+    transform_tolerance: 5.0             # TF 变换的容忍时间（秒）。允许使用 5 秒内 的旧 TF 变换，防止因 TF 时间戳差异导致崩溃
+
+    footprint: [[0.36,0.30],[0.36,-0.30],[-0.36,-0.30],[-0.36,0.30]] # 这是一个 0.72m × 0.60m 的矩形：
+    #  ↑ y (前方)
+    # (-0.36, 0.30)──────(0.36, 0.30)
+    #       │                  │
+    #       │    base_link     │  ← 0.60m 宽
+    #       │     (中心)       │
+    #       │                  │
+    # (-0.36,-0.30)──────(0.36,-0.30)
+    #                           → x (右侧)
+    #       ←── 0.72m 长 ──→
+
+    plugins:
+      - {name: static_layer,            type: "costmap_2d::StaticLayer"}     # 底层：SLAM 建好的静态地图
+      - {name: obstacle_layer,          type: "costmap_2d::ObstacleLayer"}   # 障碍物层
+      - {name: inflation_layer,         type: "costmap_2d::InflationLayer"}  # 膨胀层
+
+    static_layer:
+      enabled: true
+      map_topic: "/map"
+
+    obstacle_layer:
+      enabled: true
+      obstacle_range: 5.0              # 激光点距离机器人 ≤ 5m 时，在该位置标记障碍物（marking）
+      raytrace_range: 8.0              # 激光点距离机器人 ≤ 8m 时，从传感器到该点的连线路径上的 cell 被清除（clearing），表示"这条线上没障碍物"
+      inflation_radius: 0.2            # 障碍物层自身的膨胀半径（m）。在障碍物周围 0.2m 范围内增加代价
+      track_unknown_space: true        # 跟踪未知空间。true = 区分"free"和"unknown"，且 unknown 的 cell 不会被膨胀。false = 把 unknown 当 free 处理
+      combination_method: 1            # 多层代价合并方式。1 = Maximum（取各层最大代价）。即 obstacle 层和 static 层，哪个代价大用哪个
+    
+      observation_sources: laser_scan_sensor laser_scan_sensor_1 laser_scan_sensor_2 laser_scan_sensor_3 #laser_scan_sensor_4 laser_scan_sensor_5
+      # 系统接入了 4 路激光 scan：
+      # 主激光雷达（RoboSense / Lslidar）转 scan
+      # laser_scan_sensor_1 可能是第二个激光雷达  
+      # laser_scan_sensor_2 可能是第二个激光雷达，persistence = 4s 
+      # laser_scan_sensor_3 深度相机的假激光（来自 sensors.yaml 中 pointcloud_to_laserscan_2/3）
+      laser_scan_sensor: {data_type: LaserScan, topic: scan, marking: true,inf_is_valid: false, clearing: true}
+      laser_scan_sensor_1: {data_type: LaserScan, topic: scan1, marking: true,inf_is_valid: false, clearing: true}
+      laser_scan_sensor_2: {data_type: LaserScan, topic: scan2, marking: true,inf_is_valid: false, clearing: true, observation_persistence: 4.0}
+      laser_scan_sensor_3: {data_type: LaserScan, topic: scan3, marking: true,inf_is_valid: false, clearing: true}
+  
+    inflation_layer:
+      enabled:              true
+      cost_scaling_factor:  6.0   # 代价衰减系数。值越大，代价从障碍物边缘衰减得越快，只有紧贴障碍物的区域才有高代价）。值越小，衰减越慢，（远离障碍物也有较高代价），路径会更保守。
+                                  # factor=6.0: 路径可以更贴近障碍物（但仍然保持安全距离）factor=2.0: 路径会更远离障碍物（更保守）。
+      inflation_radius:     0.5   # 膨胀半径（m）。障碍物周围 0.5m 
+
+  # =========================
+  # local costmap
+  # =========================
+  local_costmap:
+    global_frame: map           # 同样以 map 为参考系
+    robot_base_frame: base_link # 机器人本体坐标系 
+    update_frequency: 5.0       # 更新频率 5Hz（比全局的 1Hz 快 5倍，因为局部地图需要实时反应）
+    publish_frequency: 5.0      # 可视化发布频率
+    static_map: false           # 不使用静态地图——局部代价地图不加载 SLAM地图
+    rolling_window: true        # 滚动窗口模式——地图随机器人移动而移动，机器人始终在地图中心
+    width: 9                    # 局部代价地图宽度（m）。
+    height: 9                   # 高度（m） 。
+    resolution: 0.1 
+    transform_tolerance: 5.0
+
+    improve_resolution: false   # 窄道内是否要提高 local_costmap 分辨率
+    narrow_width: 4             # 窄道内 local_costmap 的宽度
+    narrow_height: 4            # 窄道内 local_costmap 的高度
+    narrow_resolution: 0.05     # 窄道内 local_costmap 的分辨率
+
+    footprint: [[0.36,0.30],[0.36,-0.30],[-0.36,-0.30],[-0.36,0.30]]
+
+    plugins:
+      - {name: static_layer,        type: "costmap_2d::StaticLayer"}
+      - {name: obstacle_layer,      type: "costmap_2d::ObstacleLayer"}
+    # 局部代价地图没有 inflation_layer！因为局部代价地图直接喂给 TEB，TEB
+    # 内部有自己的 min_obstacle_dist 和 inflation_dist
+    # 参数来做障碍物膨胀，不需要代价地图再膨胀一层。
+
+    static_layer:
+      enabled: true
+      map_topic: "/map"
+
+    obstacle_layer:
+      enabled: true
+      obstacle_range: 5.0
+      raytrace_range: 8.0
+      inflation_radius: 0.2
+      track_unknown_space: true
+      combination_method: 1
+    
+      observation_sources: laser_scan_sensor laser_scan_sensor_1 laser_scan_sensor_2 laser_scan_sensor_3 #laser_scan_sensor_4 laser_scan_sensor_5
+      laser_scan_sensor: {data_type: LaserScan, topic: scan, marking: true,inf_is_valid: false, clearing: true}
+      laser_scan_sensor_1: {data_type: LaserScan, topic: scan1, marking: true,inf_is_valid: false, clearing: true}
+      laser_scan_sensor_2: {data_type: LaserScan, topic: scan2, marking: true,inf_is_valid: false, clearing: true, observation_persistence: 4.0}
+      laser_scan_sensor_3: {data_type: LaserScan, topic: scan3, marking: true,inf_is_valid: false, clearing: true}
+      
+  # =========================
+  # global planner: NavfnROS
+  # =========================
+  NavfnROS:                         # NavfnROS（全局规划器）
+    allow_unknown: false            # 不允许路经穿过未知区域，如果地图上有未探索的灰色区域，规划器不会让路径穿过它。true = 把 unknown 当作free，可能导致机器人撞到未知障碍物。
+
+  # =================================
+  # local planner: TebLocalPlannerROS
+  # =================================
+                                    # 这是 navigation.yaml 中最核心、参数最多的部分。这也是你未来做 SLAM导航优化最可能深入调的一节。
+                                    # 公司自研扩展参数（前缀 /move_base/TebLocalPlannerROS/）
+  TebLocalPlannerROS:
+  
+    odom_topic: /odom               # 里程计 topic 名
+    start_nav_inc_foot_print: 0.1   # 增长车头尺寸用于检测目标点附近障碍物，开始导航时，车头方向延长 0.1m 检测目标点附近有没有障碍物
+    inc_foot_print: 0.1             # 加宽底盘尺寸来检测目标点附近障碍物，底盘轮廓四周各扩大 0.1m 来检测目标点附近有没有障碍物。
+    dist_to_goal_check_obs: 0.5     # 1m内才进行检测目标点附近障碍物，只有当机器人距离目标点 ≤ 0.5m 时，才做上述障碍物检测。离得远的时候不用检测目标点
+    dist_two_point_path: 0.3        # teb上相邻两个点之间的距离阈值，TEB 轨迹上相邻两个点之间的距离阈值。如果两个点之间的间距 大于 0.3m，说明 TEB 的位姿点分布太稀疏，需要做额外处理
+    dist_to_goal_up: 2.0            # 当teb上相邻两点的距离大于 dist_two_point_path 时，机器人到那两点的中点的距离阈值，当相邻点间距过大时，如果机器人距离那两个点的中点 > 2.0m，不做处理（还远着呢）
+    dist_to_goal_down: 0.6          # 当相邻点间距过大时，如果机器人距离那两个点的中点 < 0.6m，不做处理（太近了，已经快到了）。
+    pub_virtual_obs: false          # false │ 虚拟障碍物只在 TEB 内部使用，不发布。Rviz 上看不到，但轨迹确实被约束了。
+                                    # true  │ 虚拟障碍物会发布到 ROS topic，可以在 Rviz 中可视化看到它们的位置。
+    obs_keep_time: 10               # teb多长时间后添加圆形障碍物，TEB 轨迹某处被判定为"不安全"时，添加圆形虚拟障碍物并保持 10 秒后自动消失。
+    # 这个功能非常实用——很多场景下目标点本身靠墙/靠货架，如果始终维持 0.4m 的安全距离，机器人永远到不了目标：
+    is_to_reduce_obs_dist: true     # 是否减小 min_obstacle_dist ，使能够到达目标点； 启用此功能 
+    dist_to_goal_reduce_obs: 1.0    # is_to_reduce_obs_dist 为true时,距离目标点的阈值；距目标点 ≤ 1.0m 时触发安全距离减小 
+    reduce_obs_dist_to_this: 0.1    # 机器人距目标点小于 dist_to_goal_reduce_obs,机器人启用 is_to_reduce_obs_dist 或者机器人在窄道内，min_obstacle_dist 设为 reduce_obs_dist_to_this
+                                    # 满足条件后把 min_obstacle_dist（安全距离） 从 0.4m 临时降到 0.1m
+    narrow_to_go: true              # 启用窄道通行优化。检测到窄道时自动降低 min_obstacle_dist 
+    narrow_to_go_radius: 0.9        # 检查左右半圆障碍物的半径，检查机器人左前和右前各 0.9m 半径的半圆内是否有障碍物。两个半圆都有障碍物 → 判定为窄道，自动降低安全距离
+    two_path_dist: 0.7              # 全局路径与局部路径之间的距离阈值，全局路径和 TEB 局部路径之间的偏差阈值。超过 0.7m 说明 TEB 路径偏离全局路径太多，可能需要重规划
+    global_total_line_distance: 0.3 # 全局路径弯曲程度；全局路径弯曲程度阈值。连续段的角度偏差超过此值时认为路径弯了
+    teb_total_line_distance: 0.5    # teb局部路径弯曲程度；TEB 局部路径弯曲程度阈值 
+
+    # Trajectory）(轨迹)             # B 部分：TEB 原生参数，以下参数来自 TEB 官方，但在本项目中做了定制值。
+    teb_autosize: True              # 自动调整轨迹时间窗口大小。TEB 根据路径长度和速度自动决定轨迹包含多少时间步
+    dt_ref: 0.3 #0.45               # 相邻位姿点之间的参考时间间隔（秒）。0.3s × 1.3m/s ≈ 0.39m/点
+    dt_hysteresis: 0.1              # dt_ref 自动调整时的滞后区间。防止频繁缩放导致的抖动
+    max_samples: 500                # 轨迹中最多 500 个位姿点，防止计算爆炸
+    global_plan_overwrite_orientation: True  # 用全局路径的朝向覆盖 TEB 中位姿点的朝向
+    allow_init_with_backwards_motion: False  # 禁止一开始就倒退
+    max_global_plan_lookahead_dist: 6.0      # 从全局路径上取前视 6m 内的点喂给 TEB 作为 viapoint（引导点）
+    global_plan_viapoint_sep: -0.1  # 0.3 正值（如 0.3），全局路径上每隔 0.3m 取一个 viapoint 
+                                    # -0.1（负值，当前设置），禁用固定间距采样。TEB 不再按距离取 viapoint，而是自行选择"最相关"的点 
+                                    # TEB 自己决定在哪儿放 viapoint（转弯处更密、直道更稀）数量不固定，TEB 根据路径曲率和障碍物分布自动调整
+    global_plan_prune_distance: 1   # 走过的全局路径剪切距离；这个参数控制：机器人已经走过的全局路径点，超过 1m 就删掉。
+    exact_arc_length: False         # 用欧几里得距离近似弧长（不精确但快）
+    feasibility_check_no_poses: 1   # 每次优化后检查前 1 个位姿是否可行（速度/加速度是否超出限制）
+    publish_feedback: False         # 不发布 teb_feedback topic
+    control_look_ahead_poses: 1     # 取轨迹上第 1 个位姿的速度作为当前控制指令（0 是当前位置）
+      
+    # Robot
+    max_vel_x: 1.3                  # 最大前向线速度（m/s）
+    max_vel_x_backwards: 0.2        # 最大后退线速度（m/s）
+    max_vel_y: 0.0                  # 最大横向速度 = 0
+    max_vel_theta: 0.6              # 最大转向角速度（rad/s），约 34°/s
+    acc_lim_x: 0.6                  # 线加速度上限（m/s²）
+    acc_lim_theta: 0.6              # 角加速度上限（rad/s²）
+
+    min_turning_radius: 0.0         # 最小转弯半径。0 = 差速模式（原地转弯）。阿克曼底盘应设置为实际最小转弯半径。
+  
+    footprint_model:      # types: "point" "circular" "two_circles" "line" "polygon(多边形)" （底盘轮廓模型）
+    # 圆形（circular）和矩形 footprint 有什么区别？TEB 在检测障碍物时，circular 模型用圆来判定碰撞——比矩形快得多，但精度略低。
+      type: "circular"    # FW: circular  FR: two_circles
+      radius: 0.15        # 圆形模型的半径（m）
+      front_offset: 0.5   # for type "two_circles" 前圆的圆心距底盘中心0.5m
+      front_radius: 0.5   # for type "two_circles" 前圆的半径0.5m
+      rear_offset: 0.5    # for type "two_circles" 后圆的圆心距底盘中心0.5m
+      rear_radius: 0.5    # for type "two_circles" 后圆的半径0.5m
+  
+    # GoalTolerance（目标容差）
+    xy_goal_tolerance: 0.1          # 位置误差容忍度（m）。机器人距目标点 < 0.1m 即判定到达
+    yaw_goal_tolerance: 0.1         # 朝向误差容忍度（rad）。朝向差 < 0.1rad（约 5.7°）判定到达
+    free_goal_vel: False            # 车到达目标点的时候，速度要被约束为0，不准free自由无约束滑动过目标点。
+    complete_global_plan: True      # TEB 必须走到全局路径的终点，不能提前停下来。
+      
+    # Obstacles（障碍物）
+    min_obstacle_dist: 0.4          # 最小障碍物距离（m）。TEB 轨迹点离障碍物的距离不得小于 0.4m。这是最核心的安全参数。
+    inflation_dist: 0.66            # 障碍物膨胀距离。障碍物周围 0.66m 开始施加排斥力（比 min_obstacle_dist 大，形成缓冲带）。
+    include_costmap_obstacles: True # 把 costmap 中的障碍物纳入 TEB 考虑。
+    costmap_obstacles_behind_robot_dist: 5 # 机器人后方 5m 内的 costmap 障碍物也要考虑（通常后方的不看，但这里保留了 5m）
+    obstacle_poses_affected: 15     # TEB 轨迹上最近 15 个位姿点会参与障碍物约束计算
+  
+    dynamic_obstacle_inflation_dist: 0.6  # 动态障碍物（移动的人/车）的单独膨胀距离。
+    include_dynamic_obstacles: True # 是否考虑动态障碍物。True = 感知到移动物体时额外增加代价。
+  
+    costmap_converter_plugin: ""    # "costmap_converter::CostmapToPolygonsDBSMCCH"
+                                    # 这个参数控制是否把 costmap（栅格地图） 转换成另一种表现形式(把障碍物描述成多边形)喂给 TEB。
+    costmap_converter_spin_thread: False # 代价地图_转换器_ROS 里的循环轮询（不停地检查并处理回调消息)_线程
+    costmap_converter_rate: 5       # 如果用到转换器，运行频率 5Hz 
+  
+    # Optimization（优化器）
+    # iterations:迭代
+    # verbose:冗长，啰嗦
+    no_inner_iterations: 5          # g2o 求解器的内循环迭代次数。每次外循环中求解 5 次 
+    no_outer_iterations: 4          # 外循环迭代次数。TEB 每次优化运行 4 轮外循环。总优化次数 = 5×4 = 20 次。这是速度和效果的平衡点
+    optimization_activate: True     # 启用优化（必须开启）
+    optimization_verbose: False     # 不输出详细的优化日志
+    penalty_epsilon: 0.1            
+    # 这个参数控制 TEB 中所有边界约束的"软硬程度"。
+
+    # 在优化问题中，有些约束是"绝对不能违反"的（硬约束），比如阿克曼底盘不能横移。但有些约束是"最好别违反"
+    # 的（软约束），比如离障碍物远一点。把硬约束写成优化问题很难解，所以 TEB 把所有约束都变成惩罚函数：
+    # 真实硬约束：
+    #   "速度绝对不能超过 1.3 m/s"     →  难求解
+    # TEB 的做法（惩罚函数）：
+    #   "速度超过 1.3 时，代价急剧上升" →  可求解
+    
+    #   这个 0.1 定义了一个平滑过渡带的宽度，不是绝对值，而是相对于约束边界的偏移量。
+
+    # 以 max_vel_x: 1.3 为例：
+
+    # 代价
+    #   ↑
+    #   │                    ┌─────────┐
+    #   │                    │ 二次惩罚 │ ← 必罚区：v >= 1.4
+    #   │                    │ 代价很大 │
+    #   │                   ╱└─────────┘
+    #   │                 ╱
+    #   │               ╱  ← 过渡区：1.2 < v < 1.4
+    #   │             ╱        平滑插值，代价逐渐上升
+    #   │           ╱
+    #   │         ╱
+    #   └───────┴──────────────────────→ 速度 v
+    #       v ≤ 1.2       1.3       1.4
+    #       代价 = 0     (上限)
+
+    # ε = 0.1 把约束边界分成了三个区域：
+
+    # ┌───────────────────────────────┬──────────────────┬────────────────┐
+    # │           速度范围            │       含义       │      代价      │
+    # ├───────────────────────────────┼──────────────────┼────────────────┤
+    # │ v ≤ 1.3 - 0.1 = 1.2 m/s       │ 安全区，完全合法 │ 0              │
+    # ├───────────────────────────────┼──────────────────┼────────────────┤
+    # │ 1.2 < v < 1.3 + 0.1 = 1.4 m/s │ 过渡带，轻微违规 │ 很小 → 中等    │
+    # ├───────────────────────────────┼──────────────────┼────────────────┤
+    # │ v ≥ 1.4 m/s                   │ 严重违规区       │ 二次惩罚，巨大 │
+    # └───────────────────────────────┴──────────────────┴────────────────┘
+
+    obstacle_cost_exponent: 4.0             # 障碍物代价的指数。障碍物距离越近，代价被放大到 4 次方。值越大越"怕"障碍物 
+    weight_max_vel_x: 1.0                   # 线速度约束权重，值越大，更严格遵守速度限制。
+    weight_max_vel_theta: 1.0               # 角速度约束权重
+    weight_acc_lim_x: 1.0                   # 线加速度约束权重，增大 → 加减速更平顺
+    weight_acc_lim_theta: 1.0               # 角加速度约束权重
+    weight_kinematics_nh: 1000.0            # 权重_运动学_非完整约束；在机器人学中，非完整约束指的是：机器人不能直接横向平移。
+                                            # weight_kinematics_nh = 1 代表TEB生成的轨迹可以横着滑过去
+                                            # weight_kinematics_nh = 1000 代表生成的轨迹实际可行，每一步的位移方向都和车头朝向一致。
+    weight_kinematics_forward_drive: 1000   # 1000.0 权重_运动学_前向驱动：TEB及其不情愿让机器人倒退，只有在前进无论如何都找不到轨迹时，才会勉强接受一点后退。尽可能只前进不倒退
+    weight_kinematics_turning_radius: 1.0   # 权重_运动学_转弯半径:
+                                            # 0 完全忽略转弯半径约束，轨迹想怎么拐就怎么拐 。
+                                            # 1-10 软约束，允许轻微违反 阿克曼底盘，转弯半径较小，环境宽松。
+                                            # 10-100 中等约束，很少违反  阿克曼底盘，标准工业场景。
+                                            # 100-1000 硬约束，几乎不违反 大型叉车/牵引车（转弯半径很大）。
+    weight_optimaltime: 1.0                 # must be > 0  weight_optimaltime 越大，TEB 就越"赶时间"
+                                            # 1 规划安全第一；10 时间第一，用时要少
+    weight_shortest_path: 0.0               # 惩罚 TEB 轨迹路径本身的总长度。路径越长，代价越高。
+                                            # 0.0 路径长度不计入代价，只优化时间。
+                                            # 1.0 时间和路程同等重要。
+                                            # 10.0 路程优先级高，宁愿减速也要走近路。
+    weight_obstacle: 100.0                  # 惩罚 TEB 轨迹位姿点离障碍物太近。距离越近，代价越高。
+                                            # 1-10 激进，贴近障碍物，适合空旷场景。
+                                            # 100（当前）标准安全距离，工业场景常用。
+                                            # 500~1000 极度保守，绕所有障碍物远远的，窄道可能过不去。
+    weight_inflation: 0.2                   # 惩罚 TEB 轨迹点进入缓冲带（0.4m ~ 0.66m）的行为
+                                            # 0.2 缓冲带只是一个温和的建议——最好别进来，但来了也没多大事
+                                            # 1.0-5.0 缓冲带变得有分量，TEB会主动避开。
+                                            # 100 硬约束区等效扩大到了 0.66m，缓冲带变成第二道墙。
+    weight_dynamic_obstacle: 10.0           # not in use yet 动态障碍物的额外远离偏好。
+                                            # 0 把人和墙一视同仁，没有额外反应。
+                                            # 10 对人保持额外距离，但不会过度恐慌。
+                                            # 50~100 看到人就绕大弯，极度保守。
+                                            # 200+ 人一靠近就停住不走了。
+    weight_dynamic_obstacle_inflation: 0.2  # 动态障碍物膨胀缓冲带。
+                                            # 0 膨胀区完全不生效 看到人只保持0.4m硬距离，0.4m外完全不管，贴着人走
+                                            # 0.05-0.2 温和的偏好 尽量保持0.6m 但窄道/人多时会主动缩到0.4
+                                            # 0.5-1.0 有分量的缓冲区 会为了保持0.6m，而稍微绕路或减速，但不是绝对不进入
+                                            # 5-20 半硬约束 0.6m变成几乎不能进的区域，宁愿绕远路也不靠近
+                                            # 等同于硬约束，和硬约束没区别了，等效于看到人就保持0.6m以上
+    weight_viapoint: 1.0                    # 0 不跟全局路径 TEB完全自由发挥，只有起点终点对就行，像没有牵绳子的狗
+                                            # 1.0 轻度跟随 总体上跟全局路径走，但该绕障时灵活偏离，绕完再回来
+                                            # 10-50 严格跟随 轨迹紧贴全局路径，绕障能力被限制
+                                            # 100+ 死跟 几乎不避障了
+    weight_adapt_factor: 2.0                # 它控制的是 weight_obstacle 在优化过程中如何逐轮变化
+                                            # 1.0  优化过程中，每一轮的外层优化  weight_obstacle，都是一样的，没有适应过程
+                                            # 1.5-2.0 优化过程中，先松后紧，像画画一样为障碍物打轮廓，后期再抠细节，确保导航安全。
+                                            # 3.0-5.0 后期惩罚极重，轨迹最后被推到离障碍物很远。
+  
+    # Homotopy Class Planner  拓扑类规划器（绕障碍物的时候，同时探索左边和右边的路径，选择最优的；而标准的TEB，不采用拓扑规划，只能找到一条轨迹，如果右边是死路，就卡住了）
+    # Homotopy Class（拓扑类）就是"绕障碍物左侧的所有轨迹"和"绕障碍物右侧的所有轨迹"属于不同的拓扑类——它们之间不能通过连续变形互相转换（中间被障碍物挡住了）。
+    enable_homotopy_class_planning: false   # 关闭拓扑类规划，以下参数都不生效
+    enable_multithreading: True             # 开启后，探索多个拓扑类时用多线程并行跑，每个类单独优化
+    max_number_classes: 2                   # 最多同时保留 2 个不同的拓扑类（比如"左边绕"和"右边绕"）。超过 2 个就只保留代价最低的2 个。
+    # 路径选择成本
+    selection_cost_hysteresis: 1.0          # 切换滞后值，新方案必须比当前方案好至少1.0才会切换，防止在两条差不多的路径之间来回横跳
+    selection_prefer_initial_plan: 0.9      # 对当前正在执行的路径得到偏好系数。0.9意味着如果当前方案和新方案代价一样，选当前的
+    selection_obst_cost_scale: 100.0        # 选择时障碍物代价的缩放因子，让障碍物距离在选哪条时，占更大的分量
+    selection_alternative_time_cost: False  # 不考虑备选路径的时间代价差异，false=备选路径之间不比较时间，只看障碍物距离
+    # TEB用随机采样的方法来探索不同的拓扑类——在机器人周围撒一些点，连成多条可能的路径骨架。
+    roadmap_graph_no_samples: 15           # 在区域内撒 15 个随机采样点。越多越可能发现不同的拓扑类，但也越慢
+    roadmap_graph_area_width: 5            # 探索区域的宽度m,机器人前方的方形区域边长
+    roadmap_graph_area_length_scale: 1.0   # 探索区域长度的缩放因子，实际长度=到目标距离*1.0，大于1就看更远
+    # H-Signature（拓扑类区分算法）
+    # H-Signature 是 TEB 用来判断"这两条路径是不是属于不同拓扑类"的数学工具。它的原理是：绕障碍物的角度不同，H 值就不同。
+    h_signature_prescaler: 0.5             # H 签名的预缩放因子。影响 H 值的灵敏度
+    h_signature_threshold: 0.1             # 判定阈值。两条路径的 H 值差距 > 0.1 → 属于不同拓扑类。越小越敏感（更容易发现新的类）越大越粗糙  
+    obstacle_heading_threshold: 0.45       # 障碍物朝向判断阈值（rad 约26度），用于H签名中判断障碍物相对方位
+    switching_blocking_period: 0.0         # 切换路径后的冷却时间，允许立即切换到最好的路径，设置>0可以防止反复横跳
+    viapoints_all_candidates: True         # 所有候选路径都生成viapoint，不只是最优的那一条
+    delete_detours_backwards: True         # 删除需要倒退的绕行方案
+    max_ratio_detours_duration_best_duration: 3.0 #绕行方案的时间不能超过最优方案的3倍。超过就丢弃
+    visualize_hc_graph: False              # 不发布拓扑探索图到 Rviz
+    visualize_with_time_as_z_axis_scale: False # 可视化时不用时间轴做 Z 轴
+  
+    # Recovery
+    # 当 TEB 遇到困境时（找不到可行轨迹、机器人来回震荡），Recovery机制负责把它拉出来。分两种策略：缩小视野和震荡恢复。
+    # 缩小视野
+    shrink_horizon_backup: True            # 找不到轨迹时缩短规划时间窗口 正常时 TEB 规划的轨迹覆盖前方一段较长时间。遇到困境时，这相当于"先别看那么远，只看眼前怎么走
+                                           # 始终用完整长度规划，可能一直卡住
+    shrink_horizon_min_duration: 10        # 缩短后的最小时间窗口，10 秒。即使缩小了视野，也不能缩到几乎没有——至少要保留 10 秒的轨迹。这个 10秒保证了即使缩小后依然有足够的轨迹来规划恢复动作。
+    # 震荡恢复
+    # 震荡 ：机器人在障碍物前来回摆头——这一帧 TEB 说往左，下一帧说往右，两边都走不通，反复横跳
+    # 启用震荡检测和恢复。 检测到震荡后，TEB会调整策略（比如尝试笔直后退脱困，或者固定选择一个方向）。
+    oscillation_recovery: True             # 启动检测震荡
+    oscillation_v_eps: 0.1                 # 每相邻两帧的速度方向如果相反，且变化幅度超过0.1m/s,就记为一次震荡
+                                           # 0.1  敏感，稍微抖就触发恢复
+                                           # 0.3+ 迟钝，只有剧烈来回才判定震荡
+                                           # 0 任何速度方向翻转都算震荡
+    oscillation_omega_eps: 0.1             # 同上，只是换成角速度
+    oscillation_recovery_min_duration: 10  # 震荡恢复至少持续 10 秒 一旦触发震荡恢复，不能恢复 2 秒就停了（否则可能马上又震荡）。至少保持恢复状态 10秒，确保彻底脱困。
+    oscillation_filter_duration: 10        # 震荡判定用的滤波窗口，10 秒，只在最近 10 秒内检测震荡
+    
+  # ================================================
+  # local controller: RegulatedPurePursuitController
+  # ================================================
+  # 这是和 TEB 并列的另一个局部控制器，基于 Pure Pursuit（纯追踪） 算法。在路径前方一定距离找一个**"胡萝卜"**(目标追踪点)，然后追着它跑
+  # 机器人始终追着前方 1.0m 的路径点走就像驴前面吊着胡萝卜一样
+  RegulatedPurePursuitController:
+    
+    lookahead_dist: 1.0                       # 前视点距离 在路径前方多远的地方放"胡萝卜"
+    rotate_to_heading_min_angle: 0.5          # no use 机器人是否旋转到路径的最小角度
+    rotate_to_heading_angular_vel: 0.4        # 最小旋转角速度 原地旋转到目标朝向时的角速度（rad/s）
+    # 速度限制
+    desired_linear_vel: 1.5                   # 最大线速度
+    max_angular_vel: 0.5                      # 最大角速度
+    min_approach_linear_velocity: 0.2         # 最小线速度
+    approach_velocity_scaling_dist: 1.5       # 剩下路径的长度，减速因子 第一级减速起点（距目标 2m），温和减速
+    approach_velocity_scaling_long_dist: 2.0  # 剩下路径的长度，减速因子 第二级减速起点（距目标 1.5m），快速减速
+    
+    use_recovery_behaviour: false             # 不使用 Pure Pursuit 自己的恢复行为。交给 move_base  统一的 recovery 机制 
+    recovery_time: 0.3                        # 碰撞恢复时间 差速0.5s，阿克曼3.0s 碰撞后后退 0.3 秒脱困。差速底盘 0.5s，阿克曼3.0s（阿克曼倒车慢、需要更久）
+    # 目标容差（到点精度）
+    goal_dist_tol: 0.05                       # 差速底盘到点误差
+    goal_yaw_tol: 0.08                        # 差速底盘朝向误差
+    
+    goal_ackman_dist_tol: 0.13                # 阿克曼底盘到点误差
+    goal_ackman_yaw_tol: 0.1                  # 阿克曼底盘朝向误差
+    
+    recharge_point_dist_tol: 0.03             # 所有底盘到充电点误差   ackman: 0.06
+    recharge_point_yaw_tol: 0.02              # 所有底盘到充电点朝向精度        ackman: 0.04
+    
+    to_goal_dist: 1.5                                # 阿克曼底盘,手绘路径或者录制路径,距离目标点距离，小于此值则采用teb路径
+    direction_difference_sum_down: 0.05              # no use自由导航弯曲程度
+    direction_difference_sum_up: 0.1                 # no use自由导航弯曲程度
+    direction_difference_sum_down_not_free_nav: 0.05 # no use巡线导航弯曲程度
+    direction_difference_sum_up_not_free_nav: 0.1    # no use巡线导航弯曲程度，手绘路径直线导航，前视点变化导致速度变化，增大该值
+    direction_difference_sum_keep_time: 0.4          # 路径弯曲过大,保持时间超过该阈值,进行减速处理
+    
+    slow_speed_angular: 0.7       # 角速度软限制，角速度软限制。 当路径弯曲时，角速度超过 0.7 rad/s 就触发减速。比 max_angular_vel: 0.5略大，说明 0.5 是硬上限，0.7 是触发减速的软阈值（实际可能打不到 0.7）。
+    back_dist: -0.08              # 差速底盘后退阈值，小于该值才开始后退，当机器人当前位置到目标路径点的投影距离 < -0.08m——即目标点在机器人身后 8cm 以上——就触发后退
+    n_zero_dot_three: 20          # 自由导航计算路径弯曲程度点的个数
+    n_zero_dot_three_not_free: 20 # 巡线导航计算路径弯曲程度点的个数
+    use_y_linear: false           # FW底盘导航使用横移模式，横移模式与后退导航不能同时使用，横移模式总开关，当前关闭。false = 后退导航；true = 横移模式。两者互斥 
+    total_line_distance: 0.12     # 路径弯曲程度.FW底盘导航使用横移模式时，距离小于此值时，才触发，路径弯曲度 < 0.12 时，路径很直，才可能触发横移。弯道横移没意义
+    use_y_linear_distance: 15.0   # FW底盘刚收到目标点，机器人前视点的角度大于0.785,并且路径弯曲值小于total_line_distance，距离目标点的距离小于use_y_linear_dist，才会触发横移模式
+    obs_delta_angular: 0.3        # 判断动态障碍物阈值，相邻两次观测中，障碍物方位角变化 > 0.3 rad（约 17°）→判定为动态障碍物 
+    obs_delta_angular_time: 0.3   # 隔多长时间判断动态障碍物阈值，每 0.3 秒做一次动态障碍物判断  

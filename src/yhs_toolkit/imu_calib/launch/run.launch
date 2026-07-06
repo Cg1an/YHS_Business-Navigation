@@ -1,0 +1,11 @@
+<launch>
+
+    <node pkg="imu_calib"  type="imu_calib"  name="imu_calib" output="screen">
+        <param name="imu_topic"      type="string"  value= "/imu_data"/>
+        <param name="imu_name"       type="string"  value= "HI226"/>
+        <param name="data_save_path" type="string"  value= "/home/yhs/LOG/imu_calib/"/>
+        <param name="max_time_min"   type="int"     value= "3"/>
+        <param name="max_cluster"    type="int"     value= "100"/>
+    </node>
+
+</launch>

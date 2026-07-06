@@ -1,0 +1,13 @@
+# 请求参数
+float32 linear_velocity   # 线速度（m/s 范围-0.5到0.5）
+float32 slip_angle        # 侧偏角（rad 范围-2.14到2.14）
+float32 angular_velocity  # 角速度（rad/s 范围-0.5到0.5）
+float32 target_distance   # 目标距离（m）
+float32 target_angle      # 目标角度（rad 范围0到3.14）
+uint8 mode                # 模式标志：1=定距离，2=定角度
+
+---
+
+# 响应参数
+bool success
+string message            # 返回信息

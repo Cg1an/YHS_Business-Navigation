@@ -1,0 +1,5 @@
+hipnuc_imu:
+  imu_serial: "/dev/imu"
+  baud_rate: 115200
+  frame_id: "imu_link"
+  imu_topic: "/imu_data"

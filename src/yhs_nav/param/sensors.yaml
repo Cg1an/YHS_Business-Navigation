@@ -1,0 +1,235 @@
+## ---------------------------------------------------------------------------------- ##
+## YAML configuration file for sensors                                                ##
+##                                                                                    ##
+## This file is used for sensors. It is recommended to use the default                ##
+## parameters, which are suitable for most cases. If you want to modify the           ##
+## parameters, please refer to the comments and adjust them according to your needs.  ##
+##                                                                                    ##
+## !!! WARNING: ALWAYS BACK UP THE ORIGINAL PARAMETERS BEFORE ANY MODIFICATIONS.      ##
+## !!! 注意:     在修改任何参数之前, 请务必备份当前原始配置文件.                              ##
+##                                                                                    ##
+## Copyright 2026 Shenzhen Yuhesen Technology Co., Ltd.                               ##
+## ---------------------------------------------------------------------------------- ##
+
+
+## ---------------------------------------------------------------------------------- ##
+## Sensors TF                                                                         ##
+## - tf: [x,y,z,r,p,y] or [x,y,z,qx,qy,qz,qw]                                         ##
+## ---------------------------------------------------------------------------------- ##
+sensors_tf:
+  # LiDAR: 高度相对于地面
+  lidar1:
+    tf: [0.24, 0.0, 0.82, 0.0, 0.0, 0.0]
+    parent: base_link
+    child:  laser_link
+
+  # IMU: 只填写 x y, 不要填写 z
+  imu:
+    # tf: [0.26, -0.135, 0.0, 0.0, 0.0, 0.0]
+    tf: [0.24, -0.14, 0.0, 0.0, 0.0, 0.0]
+    parent: base_link
+    child:  imu_link
+
+  # IMU 相对于 LiDAR 的外参: x y z 都要填写
+  fake_imu:
+    tf: [-0.025, -0.135, -0.38, 0.0, 0.0, 0.0]  # ch110
+    # tf: [0.01365, 0.00782, 0.00492, -0.00276965, -0.00692619, 0.0075449, 0.999944]  # fairy
+    parent: laser_link
+    child:  fake_imu_link
+
+  # Camera front
+  camera1:
+    tf: [0.29, 0.0, 0.515, 0.0, 0.0, 0.0]
+    parent: base_link
+    child:  ascamera_hp60c_ln_1
+  
+  # Camera rear
+  camera2:
+    tf: [-0.30, 0.0, 0.435, 0.0, 0.0, 3.14]
+    parent: base_link
+    child:  ascamera_hp60c_ln_2
+  
+  # Ultrasonic
+  ul:
+    tf: [0.0, 0.0, 0.5, 0.0, 0.0, 0.0]
+    parent: base_link
+    child:  ul_link
+
+  # GNSS
+  gnss:
+    tf: [0.0, 0.0, 0.5, 0.0, 0.0, 0.0]
+    parent: base_link
+    child:  gps_link
+
+
+## ---------------------------------------------------------------------------------- ##
+## Ultrasonic                                                                         ##
+## - x, y, z: 传感器的位置, 单位是米, 不用管正负, 填写绝对值即可                             ##
+## - d_index: 传感器的索引, 这个值不用改. 对应关系如下:                                     ##
+##                                                                                    ##
+##                        前左 1      0 前右                                           ##
+##                  左前 2                  7 右前                                     ##
+##                                                                                    ##
+##                  左后 3                  6 右后                                     ##
+##                        后左 4      5 后右                                           ##
+##                                                                                    ##
+## - yaw: 传感器的角度, 这个值不用改, 单位是度, 范围是 0-360, 从车尾开始, 逆时针旋转            ##
+## - min, max：传感器检测的最小值, 最大值, 单位是米                                         ##
+## - 如果要屏蔽某个超声波传感器，将 min 取大或者 max 取小即可                                 ##
+## ---------------------------------------------------------------------------------- ##
+ultrasonic:
+  #     [x,       y,       z,       d_index, p_index, yaw,      min,     max]
+  ul1:  [0.30,    0.125,   0.0,     0.0,     4.0,     160.0,    0.1,     0.6]  # front_right
+  ul2:  [0.30,    0.125,   0.0,     1.0,     7.0,     200.0,    0.1,     0.6]  # front_left
+  ul3:  [0.27,    0.19,    0.0,     2.0,     6.0,     240.0,    0.1,     0.6]  # left_front
+  ul4:  [0.27,    0.26,    0.0,     3.0,     10.0,    290.0,    1.1,     0.6]  # left_rear (NO USE)
+  ul5:  [0.30,    0.15,    0.0,     4.0,     1.0,     340.0,    0.1,     0.6]  # rear_left
+  ul6:  [0.30,    0.15,    0.0,     5.0,     3.0,     20.0,     0.1,     0.6]  # rear_right
+  ul7:  [0.27,    0.26,    0.0,     6.0,     10.0,    50.0,     1.1,     0.6]  # right_rear (NO USE)
+  ul8:  [0.27,    0.19,    0.0,     7.0,     5.0,     120.0,    0.1,     0.6]  # right_front
+
+
+## ---------------------------------------------------------------------------------- ##
+## Hipnuc IMU                                                                         ##
+## ---------------------------------------------------------------------------------- ##
+hipnuc_imu:
+  imu_serial: "/dev/imu"
+  baud_rate:  115200
+  frame_id:   "imu_link"
+  imu_topic:  "/imu_data"
+
+
+## ---------------------------------------------------------------------------------- ##
+## RoboSense LiDAR                                                                    ##
+## ---------------------------------------------------------------------------------- ##
+rslidar:
+  common:
+    msg_source: 1                   # 0: not use Lidar                    1: packet message comes from online Lidar
+                                    # 2: packet message comes from ROS    3: packet message comes from Pcap file
+    send_packet_ros: false          # true: Send packets through ROS (Used to record packet)
+    send_point_cloud_ros: true      # true: Send point cloud through ROS
+  lidar:
+    - driver:
+        lidar_type: RSFAIRY         # LiDAR type - RS16, RS32, RSBP, RSAIRY, RSFAIRY, RSHELIOS, RSHELIOS_16P, RS128, RS80, RS48, 
+                                    #              RSP128, RSP80, RSP48, RSM1, RSM1_JUMBO, RSM2, RSM3, RSE1, RSMX, RSEMX.
+        msop_port: 6699             # Msop port of lidar
+        difop_port: 7788            # Difop port of lidar
+        imu_port: 0                 # IMU port of lidar, 0 means no imu. (6688)
+                                    # If you want to use IMU, please first set ENABLE_IMU_DATA_PARSE to ON in CMakeLists.txt
+        user_layer_bytes: 0         # Bytes of user layer. thers is no user layer if it is 0
+        tail_layer_bytes: 0         # Bytes of tail layer. thers is no tail layer if it is 0
+        min_distance: 0.2           # Minimum distance of point cloud
+        max_distance: 90.0          # Maximum distance of point cloud (Note that: 200 normally, 300 for RSEMX)
+        use_lidar_clock: false      # true--Use the lidar clock as the message timestamp
+                                    # false-- Use the system clock as the timestamp
+        dense_points: false         # true: discard NAN points; false: reserve NAN points
+        ts_first_point: true        # true: time-stamp point cloud with the first point; false: with the last point;
+                                    # these parameters are used from mechanical lidar
+        start_angle: 240            # Start angle of point cloud
+        end_angle: 120              # End angle of point cloud
+                                    # When msg_source is 3, the following parameters will be used
+        pcap_repeat: false          # true: The pcap bag will repeat play
+        pcap_rate: 1.0              # Rate to read the pcap file
+        pcap_path: /home/robosense/lidar.pcap  # The path of pcap file
+      ros:
+        lidar_frame_id: laser_link                          # Frame id of point cloud message
+        imu_frame_id: imu_link                              # Frame id of imu message
+        packet_frame_id: rslidar                            # Frame id of packet message
+        ros_recv_packet_topic: /rslidar_packets             # Topic used to receive lidar packets from ROS
+        ros_send_packet_topic: /rslidar_packets             # Topic used to send lidar packets through ROS
+        ros_send_imu_data_topic: /rslidar_imu_init          # Topic used to send imu data through ROS
+        ros_send_point_cloud_topic: /rslidar_points_init    # Topic used to send point cloud through ROS
+        ros_send_point_cloud_lines: 48                      # 48: send all rings; 24: send every other ring
+        ros_queue_length: 100                               # Topic QoS history depth
+
+
+## ---------------------------------------------------------------------------------- ##
+## Angstrong Cameras                                                                  ##
+## ---------------------------------------------------------------------------------- ##
+## Camera front
+ascamera_hp60c_ln_1:
+  depth_width:  640
+  depth_height: 480
+  rgb_width:  640
+  rgb_height: 480
+  fps:  15
+  usb_bus_no: 1
+  usb_path: "1"
+  color_pcl:  false
+  pub_mono8:  false
+  roll: 0.0
+  pitch: 20.0
+  yaw: 0.0
+
+## Camera rear
+ascamera_hp60c_ln_2:
+  depth_width:  640
+  depth_height: 480
+  rgb_width:  640
+  rgb_height: 480
+  fps:  15
+  usb_bus_no: 1
+  usb_path: "2"
+  color_pcl:  false
+  pub_mono8:  false
+  roll: 0.0
+  pitch: 6.0
+  yaw: 0.0
+
+## ---------------------------------------------------------------------------------- ##
+## Pointcloud to LaserScan                                                            ##
+## ---------------------------------------------------------------------------------- ##
+## LiDAR
+pointcloud_to_laserscan_1:
+  target_frame: laser_link 
+  transform_tolerance: 0.01
+  min_height: -0.3
+  max_height: 0.15
+  angle_min: -3.14
+  angle_max: 3.14
+  angle_increment: 0.0087
+  scan_time: 0.3333
+  range_min: 0.5
+  range_max: 50.0
+  use_inf: true
+  inf_epsilon: 1.0
+  concurrency_level: 1
+  cut_dist: 0.5
+  use_tf: true
+  enable_denoising: false
+
+## Camera front
+pointcloud_to_laserscan_2:
+  target_frame: ascamera_hp60c_ln_1 
+  transform_tolerance: 0.01
+  min_height: -0.3
+  max_height: 0.3
+  angle_min: -3.14
+  angle_max: 3.14 
+  angle_increment: 0.0087
+  scan_time: 0.3333
+  range_min: 0.1
+  range_max: 2.0
+  use_inf: true
+  inf_epsilon: 1.0
+  concurrency_level: 1
+  cut_dist: 0.3
+  use_tf: true
+  
+## Camera rear
+pointcloud_to_laserscan_3:
+  target_frame: ascamera_hp60c_ln_2 
+  transform_tolerance: 0.01
+  min_height: -0.3
+  max_height: 0.3
+  angle_min: -3.14
+  angle_max: 3.14
+  angle_increment: 0.0087 
+  scan_time: 0.3333
+  range_min: 0.1
+  range_max: 1.0
+  use_inf: true
+  inf_epsilon: 1.0
+  concurrency_level: 1
+  cut_dist: 0.5
+  use_tf: true

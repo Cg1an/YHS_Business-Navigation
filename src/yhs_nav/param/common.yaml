@@ -1,0 +1,35 @@
+## ---------------------------------------------------------------------------------- ##
+## YAML configuration file for common parameters                                      ##
+##                                                                                    ##
+## This file is used for common parameters. It is recommended to use the default      ##
+## parameters, which are suitable for most cases. If you want to modify the           ##
+## parameters, please refer to the comments and adjust them according to your needs.  ##
+##                                                                                    ##
+## !!! WARNING: ALWAYS BACK UP THE ORIGINAL PARAMETERS BEFORE ANY MODIFICATIONS.      ##
+## !!! 注意:     在修改任何参数之前, 请务必备份当前原始配置文件.                              ##
+##                                                                                    ##
+## Copyright 2026 Shenzhen Yuhesen Technology Co., Ltd.                               ##
+## ---------------------------------------------------------------------------------- ##
+
+
+common:
+  chassis_type: FW
+
+
+run_mode:
+  is_nav: false          # false: mapping  true: navigation
+  is_ex:  false          # false: normal   true: extended mapping
+
+
+map_server:
+  is_smooth: true        # 保存栅格地图时是否削减外围ew
+  is_remove_noise: true  # 保存栅格地图时是否去除未知区域噪点ew
+
+
+yhs_can_control:
+  odom_frame: odom
+  base_link_frame: base_link
+  tfUsed: false
+  if_name: can0
+  wheel_base: 0.66
+  log_ultra: false

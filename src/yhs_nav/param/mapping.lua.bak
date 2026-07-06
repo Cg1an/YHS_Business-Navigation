@@ -1,0 +1,124 @@
+-- ---------------------------------------------------------------------------------- --
+-- Copyright 2016 The Cartographer Authors                                            --
+--                                                                                    --
+-- Licensed under the Apache License, Version 2.0 (the "License");                    --
+-- you may not use this file except in compliance with the License.                   --
+-- You may obtain a copy of the License at                                            --
+--                                                                                    --
+--      http://www.apache.org/licenses/LICENSE-2.0                                    --
+--                                                                                    --
+-- Unless required by applicable law or agreed to in writing, software                --
+-- distributed under the License is distributed on an "AS IS" BASIS,                  --
+-- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.           --
+-- See the License for the specific language governing permissions and                --
+-- limitations under the License.                                                     --
+-- ---------------------------------------------------------------------------------- --
+
+-- ---------------------------------------------------------------------------------- --
+-- Lua configuration file for Cartographer mapping                                    --
+--                                                                                    --
+-- This file is used for carto mapping. It is recommended to use the default          --
+-- parameters, which are suitable for most cases. If you want to modify the           --
+-- parameters, please refer to the comments and adjust them according to your needs.  --
+--                                                                                    --
+-- !!! WARNING: ALWAYS BACK UP THE ORIGINAL PARAMETERS BEFORE ANY MODIFICATIONS.      --
+-- !!! 注意:     在修改任何参数之前, 请务必备份当前原始配置文件.                              --
+--                                                                                    --
+-- Copyright 2026 Shenzhen Yuhesen Technology Co., Ltd.                               --
+-- ---------------------------------------------------------------------------------- --
+
+
+include "map_builder.lua"
+include "trajectory_builder.lua"
+
+options = {
+  map_builder = MAP_BUILDER,                -- 使用全局 MapBuilder 配置
+  trajectory_builder = TRAJECTORY_BUILDER,  -- 使用全局 TrajectoryBuilder 配置
+  map_frame = "map",                        -- 地图坐标系
+  odom_frame = "odom",                      -- 里程计坐标系
+  tracking_frame = "imu_link",              -- 轨迹跟踪参考坐标系, 一般使用 IMU 坐标系
+  published_frame = "base_link",            -- 对外发布的机器人基坐标系
+  provide_odom_frame = true,                -- 是否由 carto 提供 odom->map TF
+  publish_frame_projected_to_2d = false,    -- 是否将发布位姿投影到 2D 平面
+  use_odometry = true,                      -- 是否使用里程计数据
+  use_nav_sat = false,                      -- 是否使用 GNSS 数据
+  use_landmarks = false,                    -- 是否使用地标约束
+  num_laser_scans = 0,                      -- 单线激光数量
+  num_multi_echo_laser_scans = 0,           -- 多回波激光数量
+  num_subdivisions_per_laser_scan = 1,      -- 单帧激光拆分数量
+  num_point_clouds = 1,                     -- 点云输入数量
+  lookup_transform_timeout_sec = 0.2,       -- TF 查询超时
+  submap_publish_period_sec = 0.5,          -- 子图发布周期
+  pose_publish_period_sec = 5e-3,           -- 位姿发布周期
+  trajectory_publish_period_sec = 30e-3,    -- 轨迹发布周期
+  rangefinder_sampling_ratio = 1,           -- 激光采样比例
+  odometry_sampling_ratio = 1.0,            -- 里程计采样比例
+  fixed_frame_pose_sampling_ratio = 1.,     -- 固定坐标系位姿采样比例
+  imu_sampling_ratio = 1.,                  -- IMU 采样比例
+  landmarks_sampling_ratio = 0.5,           -- 地标采样比例
+}
+
+MAP_BUILDER.use_trajectory_builder_2d = true  -- 启用 2D trajectory builder
+
+TRAJECTORY_BUILDER_2D.use_imu_data = true     -- 使用 IMU 进行姿态约束
+TRAJECTORY_BUILDER_2D.min_range = 0.40        -- 最小有效量程
+TRAJECTORY_BUILDER_2D.max_range = 90.0        -- 最大有效量程                   -- 室内 50  室外 90
+TRAJECTORY_BUILDER_2D.min_z = 0.25            -- 最小高度过滤阈值 (相对于地面)    -- 0.2 ~ 0.3
+TRAJECTORY_BUILDER_2D.max_z = 1.50            -- 最大高度过滤阈值 (相对于地面)    -- 室内 1.5  室外 2.0
+TRAJECTORY_BUILDER_2D.submaps.num_range_data = 60                                 -- 每个子图累计的 range data 数量
+TRAJECTORY_BUILDER_2D.missing_data_ray_length = 5.0                               -- miss 数据射线长度    -- 室内 5.0 室外 30.0
+TRAJECTORY_BUILDER_2D.use_online_correlative_scan_matching = true                 -- 启用在线相关扫描匹配
+TRAJECTORY_BUILDER_2D.use_reduced_rtcs_for_normal_tracking = true                 -- 正常跟踪使用小窗口 RTCS
+TRAJECTORY_BUILDER_2D.normal_tracking_rtcs_linear_search_window = 0.05            -- 正常跟踪线性搜索窗口
+TRAJECTORY_BUILDER_2D.normal_tracking_rtcs_angular_search_window = math.rad(5.)   -- 正常跟踪角度搜索窗口
+TRAJECTORY_BUILDER_2D.min_high_confidence_rtcs_score = 0.4                        -- 高置信 RTCS 分数阈值
+TRAJECTORY_BUILDER_2D.num_recovery_frames = 5                                     -- 连续恢复帧数
+TRAJECTORY_BUILDER_2D.use_staged_recovery_rtcs = true                             -- 启用分级 recovery RTCS
+TRAJECTORY_BUILDER_2D.recovery_stage1_rtcs_linear_search_window = 0.05            -- recovery stage1 线性搜索窗口
+TRAJECTORY_BUILDER_2D.recovery_stage1_rtcs_angular_search_window = math.rad(10.)  -- recovery stage1 角度搜索窗口
+TRAJECTORY_BUILDER_2D.recovery_stage1_min_score = 0.4                             -- stage1 最小可接受分数
+TRAJECTORY_BUILDER_2D.tracking_retry_recovery_cooldown_frames = 20                -- retry recovery 冷却帧数
+TRAJECTORY_BUILDER_2D.use_tracking_retry_recovery_score_gate = true               -- 启用 retry recovery 分数门控
+TRAJECTORY_BUILDER_2D.tracking_retry_recovery_trigger_score = 0.38                -- retry recovery 触发分数阈值
+TRAJECTORY_BUILDER_2D.use_recovery_countdown_score_gate = true                    -- 启用 recovery countdown 分数门控
+TRAJECTORY_BUILDER_2D.recovery_countdown_full_trigger_score = 0.38                -- recovery countdown 触发分数阈值
+TRAJECTORY_BUILDER_2D.recovery_countdown_full_min_interval_frames = 2             -- full recovery 最小间隔帧数
+TRAJECTORY_BUILDER_2D.use_pre_scan_match_motion_filter = true                     -- 启用 scan-match 前轻量 motion gate
+TRAJECTORY_BUILDER_2D.pre_scan_match_max_time_seconds = 5.0                       -- pre gate 最大时间差
+TRAJECTORY_BUILDER_2D.pre_scan_match_max_distance_meters = 0.2                    -- pre gate 最大平移差
+TRAJECTORY_BUILDER_2D.pre_scan_match_max_angle_radians = math.rad(1.)             -- pre gate 最大角度差
+TRAJECTORY_BUILDER_2D.pre_scan_match_max_consecutive_frames = 20                  -- pre gate 最大连续跳过帧数
+TRAJECTORY_BUILDER_2D.imu_gravity_time_constant = 10.0                            -- IMU 重力估计时间常数
+
+TRAJECTORY_BUILDER_2D.voxel_filter_size = 0.05                                    -- voxel 尺寸 (scan matching)
+TRAJECTORY_BUILDER_2D.insertion_voxel_filter_size = 0.05                          -- voxel 尺寸 (submap insertion)
+TRAJECTORY_BUILDER_2D.submaps.grid_options_2d.resolution = 0.05                   -- 子图栅格分辨率
+TRAJECTORY_BUILDER_2D.submaps.grid_options_2d.initial_submap_size_cells = 6400    -- 子图初始网格尺寸
+TRAJECTORY_BUILDER_2D.submaps.range_data_inserter.probability_grid_range_data_inserter.free_space_ray_stride = 1                      -- free-space ray 抽样步长
+TRAJECTORY_BUILDER_2D.submaps.range_data_inserter.probability_grid_range_data_inserter.use_adaptive_free_space_ray_stride = false     -- 启用自适应 free-space ray stride
+TRAJECTORY_BUILDER_2D.submaps.range_data_inserter.probability_grid_range_data_inserter.adaptive_free_space_ray_target_returns = 3000  -- 自适应 stride 目标 returns 数
+TRAJECTORY_BUILDER_2D.submaps.range_data_inserter.probability_grid_range_data_inserter.adaptive_free_space_ray_stride_max = 2         -- 自适应 stride 上限
+TRAJECTORY_BUILDER_2D.submaps.range_data_inserter.probability_grid_range_data_inserter.hit_probability = 0.55                         -- hit 概率更新值
+
+TRAJECTORY_BUILDER_2D.ceres_scan_matcher.occupied_space_weight = 10               -- Ceres 占据空间权重
+TRAJECTORY_BUILDER_2D.ceres_scan_matcher.translation_weight = 1                   -- Ceres 平移权重
+TRAJECTORY_BUILDER_2D.ceres_scan_matcher.rotation_weight = 1                      -- Ceres 旋转权重
+
+TRAJECTORY_BUILDER_2D.motion_filter.max_angle_radians = math.rad(1)               -- motion filter 最大角度变化
+TRAJECTORY_BUILDER_2D.motion_filter.max_distance_meters = 0.2                     -- motion filter 最大距离变化
+
+POSE_GRAPH.optimize_every_n_nodes = 5                                             -- 每 N 个节点做一次图优化
+POSE_GRAPH.constraint_builder.min_score = 0.55                                    -- 回环最小分数阈值
+POSE_GRAPH.optimization_problem.odometry_translation_weight = 1                   -- 里程计平移权重
+POSE_GRAPH.optimization_problem.odometry_rotation_weight = 1                      -- 里程计旋转权重
+
+POSE_GRAPH.constraint_builder.max_constraint_distance = 30                        -- 最大约束距离
+POSE_GRAPH.constraint_builder.log_matches = false                                 -- 是否记录匹配日志
+
+-- POSE_GRAPH.max_num_final_iterations = 200                                      -- 建图结束之后的优化迭代次数
+-- POSE_GRAPH.global_sampling_ratio = 0.3                                         -- 全局约束采样比例
+-- POSE_GRAPH.log_residual_histograms = false                                     -- 是否记录残差直方图
+-- POSE_GRAPH.global_constraint_search_after_n_seconds = 100000                   -- 全局约束搜索延迟时间 (秒)
+-- POSE_GRAPH.optimization_problem.ceres_solver_options.max_num_iterations = 50   -- Ceres 优化器最大迭代次数
+
+return options

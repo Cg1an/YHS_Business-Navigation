@@ -1,0 +1,65 @@
+## ---------------------------------------------------------------------------------- ##
+## YAML configuration file for recharging                                             ##
+##                                                                                    ##
+## This file is used for recharging. It is recommended to use the default             ##
+## parameters, which are suitable for most cases. If you want to modify the           ##
+## parameters, please refer to the comments and adjust them according to your needs.  ##
+##                                                                                    ##
+## !!! WARNING: ALWAYS BACK UP THE ORIGINAL PARAMETERS BEFORE ANY MODIFICATIONS.      ##
+## !!! 注意:     在修改任何参数之前, 请务必备份当前原始配置文件.                              ##
+##                                                                                    ##
+## Copyright 2026 Shenzhen Yuhesen Technology Co., Ltd.                               ##
+## ---------------------------------------------------------------------------------- ##
+
+
+## ---------------------------------------------------------------------------------- ##
+## Recharge Controller                                                                ##
+## ---------------------------------------------------------------------------------- ##
+## 非阿克曼车型
+recharge_controller:
+  recharge_dist: 0.4
+  dis_recharge_dist: 0.4
+  recharge_time_out: 1.5
+  control_frequency: 33
+  linear_vel: 0.06
+  angular_vel: 0.1
+  slipangle: 10.0
+  yaw_delta_little: 0.01
+  yaw_delta: 0.06
+  yaw_delta_big: 0.06
+  yaw_delta_biggest: 0.06
+  dist_delta_little: 0.005
+  dist_delta: 0.015
+  dist_delta_big: 0.03
+  dist_delta_biggest: 0.03
+  check_obs_dist_in_back: 0.6
+  shortest_dist_y: 0.25
+  shortest_dist_x: 0.08
+  yaw_diff_err: 3.14
+  over_time: 7.0
+
+## 阿克曼车型
+# recharge_controller:
+#   recharge_dist: 1.6
+#   dis_recharge_dist: 0.7
+#   recharge_time_out: 5.0
+#   control_frequency: 33
+#   linear_vel: 0.1
+#   angular_vel: 0.15
+#   slipangle: 10.0
+#   yaw_delta_little: 0.013 # use_2D_scan: 0.06
+#   yaw_delta: 0.04
+#   yaw_delta_big: 0.1  # 0.04
+#   yaw_delta_biggest: 0.06  # 0.04
+#   dist_delta_little: 0.01
+#   dist_delta: 0.015
+#   dist_delta_big: 0.06
+#   dist_delta_biggest: 0.06
+#   check_obs_dist_in_back: 0.6
+#   shortest_dist_y: 0.75 
+#   shortest_dist_x: 0.08
+#   yaw_diff_err: 1.0
+#   over_time: 4.0
+#   use_2D_scan: false
+#   y_judge_dist: 0.03 #0.1 or 0.03
+#   base_link_to_charge_dist: 0.8
